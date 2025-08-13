@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ol-ollama-1
+    ports:
+      - "11434:11434" # Ollama API
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: ol-open-webui-1
+    depends_on:
+      - ollama
+    ports:
+      - "3000:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - ENABLE_PERSISTENT_CONFIG=False
+      - ENABLE_SIGNUP=True
+      - ENABLE_LOGIN_FORM=True
+      - ADMIN_EMAILS=yohanchoi.work@gmail.com
+    volumes:
+      - openwebui:/app/backend/data
+      - "/Volumes/CIX/nas_data_test:/data/nas:ro"
+    restart: unless-stopped
+
+volumes:
+  ollama:
+  openwebui:
